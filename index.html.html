@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SÉQUENCE — Vidéaste · La Rochelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --k:#080808;
+  --k2:#111;
+  --k3:#1a1a1a;
+  --k4:#252525;
+  --w:#f2f0eb;
+  --w2:#a8a5a0;
+  --w3:#585450;
+}
+html{scroll-behavior:smooth}
+body{background:var(--k);color:var(--w);font-family:'Inter',sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:1px}
+::-webkit-scrollbar-thumb{background:var(--w3)}
+
+/* CURSOR */
+#cur{position:fixed;width:6px;height:6px;background:var(--w);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s}
+#curR{position:fixed;width:36px;height:36px;border:1px solid rgba(242,240,235,.2);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s,opacity .2s}
+body:has(a:hover) #curR,body:has(button:hover) #curR{width:56px;height:56px;border-color:rgba(242,240,235,.6)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:28px 56px;transition:background .4s,padding .3s}
+nav.s{background:rgba(8,8,8,.95);backdrop-filter:blur(20px);padding:16px 56px;border-bottom:1px solid rgba(255,255,255,.05)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.15em;color:var(--w);text-decoration:none}
+.nav-r{display:flex;align-items:center;gap:40px}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--w3);text-decoration:none;transition:color .2s;font-weight:400}
+.nav-links a:hover,.nav-links a.on{color:var(--w)}
+.nav-cta{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:400;color:var(--w);border:1px solid rgba(242,240,235,.2);padding:9px 20px;text-decoration:none;transition:background .2s,border-color .2s}
+.nav-cta:hover{background:var(--w);color:var(--k)}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.ham span{width:20px;height:1px;background:var(--w);display:block;transition:.3s}
+
+/* PAGE SWITCH */
+section{display:none}
+section.on{display:block}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.45s}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ═══════════════════
+   PAGE 1 — HOME
+═══════════════════ */
+
+/* HERO */
+.hero{height:100vh;min-height:680px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--k)}
+.hero-img{position:absolute;inset:0;z-index:1}
+.hero-img img{width:100%;height:100%;object-fit:cover;opacity:.45}
+.hero-img-placeholder{width:100%;height:100%;background:var(--k2);display:flex;align-items:center;justify-content:center}
+.hero-img-loader{width:32px;height:32px;border:1px solid var(--w3);border-top-color:var(--w);border-radius:50%;animation:spin 1s linear infinite}
+.hero-grad{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(8,8,8,.2) 0%,rgba(8,8,8,0) 30%,rgba(8,8,8,.6) 70%,rgba(8,8,8,.95) 100%)}
+.hero-content{position:relative;z-index:3;padding:0 56px 72px}
+.hero-label{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--w2);margin-bottom:20px;opacity:0;animation:fadeUp .6s ease .3s both}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,12vw,180px);line-height:.93;letter-spacing:.015em;opacity:0;animation:fadeUp .7s ease .4s both}
+.hero-h1 .dim{color:var(--w3)}
+.hero-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:36px;opacity:0;animation:fadeUp .6s ease .65s both}
+.hero-sub{font-size:14px;color:var(--w2);max-width:360px;line-height:1.8;border-left:1px solid var(--w3);padding-left:18px}
+.hero-btns{display:flex;gap:10px;flex-shrink:0}
+.btn{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:400;padding:13px 28px;text-decoration:none;display:inline-block;transition:all .2s;cursor:none}
+.btn-w{background:var(--w);color:var(--k)}.btn-w:hover{background:var(--w2)}
+.btn-o{border:1px solid rgba(242,240,235,.2);color:var(--w)}.btn-o:hover{border-color:var(--w)}
+.hero-scroll{position:absolute;right:56px;bottom:72px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeIn 1s ease 1s both}
+.hero-scroll span{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--w3);writing-mode:vertical-rl}
+.hero-line{width:1px;height:44px;background:linear-gradient(var(--w3),transparent)}
+
+/* MARQUEE */
+.mq{overflow:hidden;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:12px 0}
+.mq-t{display:flex;white-space:nowrap;animation:mq 16s linear infinite}
+.mq-t span{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;color:var(--w3);padding:0 24px;flex-shrink:0}
+.mq-t b{color:var(--w2);font-weight:400}
+
+/* SECTION */
+.sec{padding:112px 56px}
+.eyebrow{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--w3);margin-bottom:16px;font-weight:400}
+.sh{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,6.5vw,88px);letter-spacing:.02em;line-height:.95}
+
+/* SERVICES — liste verticale épurée */
+.svc-sec{background:var(--k);padding-top:0}
+.svc-top{padding:100px 56px 56px}
+.svc-list{border-top:1px solid rgba(255,255,255,.07)}
+.svc-item{
+  display:grid;grid-template-columns:48px 1fr auto;gap:32px;align-items:center;
+  padding:32px 56px;border-bottom:1px solid rgba(255,255,255,.07);
+  transition:background .2s;cursor:default;
+}
+.svc-item:hover{background:var(--k2)}
+.svc-n{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--w3);letter-spacing:.1em}
+.svc-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,3vw,40px);letter-spacing:.04em;transition:color .2s}
+.svc-item:hover .svc-name{color:var(--w)}
+.svc-meta{font-size:11px;color:var(--w3);letter-spacing:.12em;text-align:right;line-height:1.6;transition:color .2s}
+.svc-item:hover .svc-meta{color:var(--w2)}
+
+/* STATS — 2 colonnes asymétriques */
+.stats-sec{background:var(--k2)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.05);margin-top:64px}
+.stat{background:var(--k2);padding:52px 44px}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,7vw,96px);line-height:.9;letter-spacing:.01em;color:var(--w)}
+.stat-d{font-size:13px;color:var(--w3);line-height:1.75;margin-top:14px;max-width:280px}
+
+/* IMAGES SECTION */
+.img-sec{background:var(--k);padding:0}
+.img-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:2px;background:var(--k3)}
+.img-cell{position:relative;overflow:hidden;background:var(--k2)}
+.img-cell img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease;opacity:0;transition:opacity .4s ease,transform .6s ease}
+.img-cell img.loaded{opacity:.7}
+.img-cell:hover img{transform:scale(1.04);opacity:.9}
+.img-cell-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.img-cell-loader div{width:20px;height:20px;border:1px solid var(--w3);border-top-color:var(--w2);border-radius:50%;animation:spin 1s linear infinite}
+.img-cell:nth-child(1){grid-row:1/3;min-height:480px}
+.img-cell:nth-child(2){min-height:238px}
+.img-cell:nth-child(3){min-height:238px}
+.img-cell:nth-child(4){min-height:238px}
+.img-cell:nth-child(5){min-height:238px}
+.img-cap{position:absolute;bottom:0;left:0;right:0;padding:20px 22px;background:linear-gradient(transparent,rgba(8,8,8,.85));font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--w2);opacity:0;transition:opacity .3s}
+.img-cell:hover .img-cap{opacity:1}
+
+/* GEO */
+.geo-sec{background:var(--k2)}
+.geo-inner{display:grid;grid-template-columns:1fr 1fr;gap:0;background:rgba(255,255,255,.04)}
+.geo-l{background:var(--k2);padding:80px 56px}
+.geo-l p{font-size:14px;color:var(--w2);line-height:1.9;margin-top:24px;max-width:400px}
+.geo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:32px}
+.chip{font-size:9px;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(255,255,255,.1);padding:6px 12px;color:var(--w3);transition:all .2s;cursor:default}
+.chip:hover{border-color:var(--w2);color:var(--w2)}
+.geo-r{background:var(--k3);padding:80px 56px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.geo-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,6vw,80px);line-height:.93;letter-spacing:.02em;color:var(--w)}
+.geo-sm{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--w3);margin-top:16px}
+
+/* CTA */
+.cta-sec{padding:80px 56px;display:flex;align-items:center;justify-content:space-between;gap:32px;border-top:1px solid rgba(255,255,255,.07)}
+.cta-sec h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,4.5vw,64px);letter-spacing:.02em;line-height:.97}
+.cta-sec h2 span{color:var(--w3)}
+
+/* ═══════════════════
+   PAGE 2 — PORTFOLIO
+═══════════════════ */
+.pf-head{padding:140px 56px 64px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pf-head-inner{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.pf-sub{font-size:14px;color:var(--w2);max-width:340px;line-height:1.85}
+
+.pf-filters{display:flex;gap:0;padding:0 56px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pf-f{font-size:10px;letter-spacing:.2em;text-transform:uppercase;background:none;color:var(--w3);border:none;border-bottom:2px solid transparent;padding:18px 20px;cursor:none;transition:all .2s;font-weight:400}
+.pf-f:hover{color:var(--w)}
+.pf-f.on{color:var(--w);border-bottom-color:var(--w)}
+
+.pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.05);padding-bottom:100px}
+.pc{background:var(--k);overflow:hidden;cursor:none;position:relative}
+.pc.h{display:none}
+.pc-img{position:relative;overflow:hidden;aspect-ratio:4/3}
+.pc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease,opacity .4s;opacity:0}
+.pc-img img.loaded{opacity:.55}
+.pc:hover .pc-img img{transform:scale(1.05);opacity:.8}
+.pc-img-ph{position:absolute;inset:0;background:var(--k2);display:flex;align-items:center;justify-content:center}
+.pc-img-ph div{width:18px;height:18px;border:1px solid var(--w3);border-top-color:var(--w);border-radius:50%;animation:spin 1s linear infinite}
+.pc-ov{position:absolute;inset:0;background:rgba(8,8,8,.8);display:flex;flex-direction:column;justify-content:flex-end;padding:24px;opacity:0;transition:opacity .3s}
+.pc:hover .pc-ov{opacity:1}
+.pc-info{padding:18px 20px;border-top:1px solid rgba(255,255,255,.07)}
+.pc-client{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.06em;margin-bottom:3px}
+.pc-cat{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--w3)}
+.pc-res{font-size:11px;color:var(--w2);margin-top:7px}
+.pc-ov-t{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.05em;margin-bottom:6px}
+.pc-ov-r{font-size:11px;color:var(--w2)}
+
+/* ═══════════════════
+   PAGE 3 — CONTACT
+═══════════════════ */
+.ct-head{padding:140px 56px 72px;border-bottom:1px solid rgba(255,255,255,.07)}
+.ct-head h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,9vw,130px);line-height:.93;letter-spacing:.02em;margin-top:18px}
+.ct-head h1 .dim{color:var(--w3)}
+.ct-head p{font-size:14px;color:var(--w2);max-width:460px;line-height:1.85;margin-top:24px}
+
+.ct-body{display:grid;grid-template-columns:1fr 320px;gap:1px;background:rgba(255,255,255,.05)}
+.ct-form{background:var(--k);padding:64px 56px}
+.ct-side{background:var(--k2);padding:64px 44px}
+
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.fg label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--w3);font-weight:400}
+.fg input,.fg textarea,.fg select{
+  background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.1);
+  color:var(--w);font-family:'Inter',sans-serif;font-size:14px;font-weight:300;
+  padding:10px 0;outline:none;transition:border-color .2s;resize:none;appearance:none;cursor:none;
+}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-bottom-color:var(--w)}
+.fg select option{background:var(--k2)}
+.fg textarea{min-height:100px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+
+.type-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.to{border:1px solid rgba(255,255,255,.08);padding:14px 8px;text-align:center;cursor:none;transition:all .2s;background:transparent;color:var(--w3)}
+.to:hover{border-color:rgba(255,255,255,.2);color:var(--w)}
+.to.sel{border-color:var(--w);background:var(--w);color:var(--k)}
+.to .ti{font-size:18px;display:block;margin-bottom:5px}
+.to .tl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;display:block;font-weight:400}
+
+.fsub{width:100%;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:400;background:var(--w);color:var(--k);border:none;padding:16px;cursor:none;margin-top:8px;transition:background .2s}
+.fsub:hover{background:var(--w2)}
+
+.confirm{display:none;text-align:center;padding:80px 20px;flex-direction:column;align-items:center;gap:16px}
+.confirm.show{display:flex}
+.conf-ic{width:64px;height:64px;border:1px solid var(--w);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;animation:scaleIn .4s ease both}
+.conf-t{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:.06em}
+.conf-p{font-size:13px;color:var(--w2);max-width:320px;line-height:1.8}
+
+.ct-side h3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.06em;margin-bottom:36px;line-height:1.1}
+.ci{display:flex;gap:14px;align-items:flex-start;margin-bottom:24px}
+.ci-ic{width:36px;height:36px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:var(--w2)}
+.ci-l{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--w3);margin-bottom:4px}
+.ci-v{font-size:13px;color:var(--w)}
+.testi{margin-top:44px;padding:24px;border-left:1px solid rgba(255,255,255,.12)}
+.testi-q{font-size:13.5px;font-style:italic;font-weight:300;line-height:1.75;color:var(--w2);margin-bottom:14px}
+.testi-a{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--w3)}
+
+/* FOOTER */
+footer{padding:24px 56px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.06)}
+.ft-l{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.12em;color:var(--w)}
+footer p{font-size:10px;color:var(--w3);letter-spacing:.08em}
+.ft-s{display:flex;gap:18px}
+.ft-s a{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--w3);text-decoration:none;transition:color .2s}
+.ft-s a:hover{color:var(--w)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:18px 24px}
+  nav.s{padding:12px 24px}
+  .nav-r .nav-links,.nav-cta{display:none}
+  .ham{display:flex}
+  .mob-open .nav-links{display:flex;flex-direction:column;position:fixed;inset:0;background:var(--k);z-index:90;align-items:center;justify-content:center;gap:32px}
+  .mob-open .nav-links a{font-size:18px}
+  .hero-content,.hero-scroll{padding:0 24px 60px}
+  .hero-scroll{right:24px;bottom:60px}
+  .sec,.svc-top,.pf-head,.ct-head,.ct-form,.ct-side,.geo-l,.geo-r,.cta-sec{padding:72px 24px}
+  .svc-item{padding:24px 24px;grid-template-columns:36px 1fr;gap:16px}
+  .svc-meta{display:none}
+  .stats-grid{grid-template-columns:1fr}
+  .img-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .img-cell:nth-child(1){grid-row:auto;min-height:200px}
+  .img-cell:nth-child(n){min-height:160px}
+  .geo-inner{grid-template-columns:1fr}
+  .pf-head-inner{flex-direction:column}
+  .pf-filters{padding:0 24px}
+  .pf-grid{grid-template-columns:1fr 1fr;padding-bottom:60px}
+  .ct-body{grid-template-columns:1fr}
+  .fg-row{grid-template-columns:1fr}
+  .type-g{grid-template-columns:repeat(2,1fr)}
+  .cta-sec{flex-direction:column;align-items:flex-start}
+  footer{flex-direction:column;gap:14px;text-align:center;padding:20px 24px}
+  body,input,textarea,select,button{cursor:auto}
+  #cur,#curR{display:none}
+}
+@media(max-width:540px){
+  .pf-grid{grid-template-columns:1fr}
+  .hero-btns{flex-direction:column}
+  .img-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#" data-page="home">SÉQUENCE</a>
+  <div class="nav-r">
+    <ul class="nav-links">
+      <li><a href="#" data-page="home" class="on">Accueil</a></li>
+      <li><a href="#" data-page="portfolio">Portfolio</a></li>
+      <li><a href="#" data-page="contact">Contact</a></li>
+    </ul>
+    <a class="nav-cta" href="#" data-page="contact">Démarrer un projet</a>
+  </div>
+  <div class="ham" id="ham"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- ═══════════════════ PAGE 1 ═══════════════════ -->
+<section id="pg-home" class="on">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-img" id="heroImgWrap">
+    <div class="hero-img-placeholder"><div class="hero-img-loader"></div></div>
+  </div>
+  <div class="hero-grad"></div>
+  <div class="hero-content">
+    <div class="hero-label">Vidéaste professionnel · La Rochelle · Charente-Maritime</div>
+    <h1 class="hero-h1">VOS CLIENTS<br>NE LISENT <span class="dim">PLUS.</span><br>ILS REGARDENT.</h1>
+    <div class="hero-foot">
+      <p class="hero-sub">Films d'entreprise pensés comme des arguments commerciaux — pas du contenu. De La Rochelle à Bordeaux.</p>
+      <div class="hero-btns">
+        <a class="btn btn-w" href="#" data-page="contact">Démarrer un projet</a>
+        <a class="btn btn-o" href="#" data-page="portfolio">Voir les réalisations</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="hero-line"></div><span>Scroll</span></div>
+</div>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mq-t">
+    <span>Corporate</span><b>·</b>
+    <span>Réseaux Sociaux</span><b>·</b>
+    <span>Immobilier Prestige</span><b>·</b>
+    <span>Événementiel</span><b>·</b>
+    <span>Témoignages Clients</span><b>·</b>
+    <span>La Rochelle</span><b>·</b>
+    <span>Bordeaux</span><b>·</b>
+    <span>Nouvelle-Aquitaine</span><b>·</b>
+    <span>Corporate</span><b>·</b>
+    <span>Réseaux Sociaux</span><b>·</b>
+    <span>Immobilier Prestige</span><b>·</b>
+    <span>Événementiel</span><b>·</b>
+    <span>Témoignages Clients</span><b>·</b>
+    <span>La Rochelle</span><b>·</b>
+    <span>Bordeaux</span><b>·</b>
+    <span>Nouvelle-Aquitaine</span><b>·</b>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div class="svc-sec">
+  <div class="svc-top">
+    <div class="eyebrow rv">Prestations</div>
+    <h2 class="sh rv d1">CE QUE<br>JE RÉALISE</h2>
+  </div>
+  <div class="svc-list">
+    <div class="svc-item rv"><span class="svc-n">01</span><span class="svc-name">CORPORATE & INSTITUTIONNEL</span><span class="svc-meta">Films d'entreprise · Marque employeur<br>La Rochelle — Nationale</span></div>
+    <div class="svc-item rv d1"><span class="svc-n">02</span><span class="svc-name">RÉSEAUX SOCIAUX</span><span class="svc-meta">Instagram · LinkedIn · TikTok<br>Résultats en 30 jours</span></div>
+    <div class="svc-item rv d2"><span class="svc-n">03</span><span class="svc-name">IMMOBILIER PRESTIGE</span><span class="svc-meta">Visites cinématographiques · Programmes<br>Royan · Rochefort · Bordeaux</span></div>
+    <div class="svc-item rv d3"><span class="svc-n">04</span><span class="svc-name">ÉVÉNEMENTIEL</span><span class="svc-meta">Séminaires · Galas · Lancements<br>Toute la Nouvelle-Aquitaine</span></div>
+    <div class="svc-item rv d4"><span class="svc-n">05</span><span class="svc-name">TÉMOIGNAGES CLIENTS</span><span class="svc-meta">Preuve sociale · Ambassadeurs<br>Taux de conversion +40%</span></div>
+  </div>
+</div>
+
+<!-- IMAGES GRID -->
+<div class="img-sec" id="imgGrid">
+  <div class="img-grid">
+    <div class="img-cell" id="ig1"><div class="img-cell-loader"><div></div></div><div class="img-cap">Tournage corporate · La Rochelle</div></div>
+    <div class="img-cell" id="ig2"><div class="img-cell-loader"><div></div></div><div class="img-cap">Immobilier prestige · Royan</div></div>
+    <div class="img-cell" id="ig3"><div class="img-cell-loader"><div></div></div><div class="img-cap">Portrait dirigeant · Bordeaux</div></div>
+    <div class="img-cell" id="ig4"><div class="img-cell-loader"><div></div></div><div class="img-cap">Événementiel · Niort</div></div>
+    <div class="img-cell" id="ig5"><div class="img-cell-loader"><div></div></div><div class="img-cap">Réseaux sociaux · Saintes</div></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="sec stats-sec">
+  <div class="eyebrow rv">Chiffres clés</div>
+  <h2 class="sh rv d1">LA VIDÉO,<br>C'EST MESURABLE.</h2>
+  <div class="stats-grid">
+    <div class="stat rv d1"><div class="stat-n">86%</div><div class="stat-d">des consommateurs veulent voir plus de vidéos des marques qu'ils suivent.</div></div>
+    <div class="stat rv d2"><div class="stat-n">3×</div><div class="stat-d">plus de temps passé sur une page avec vidéo. Votre message a le temps de convaincre.</div></div>
+    <div class="stat rv d3"><div class="stat-n">80%</div><div class="stat-d">des décisions d'achat influencées par une vidéo vue avant l'acte.</div></div>
+    <div class="stat rv d4"><div class="stat-n">+49%</div><div class="stat-d">de croissance plus rapide pour les entreprises qui utilisent la vidéo stratégiquement.</div></div>
+  </div>
+</div>
+
+<!-- GEO -->
+<div class="geo-sec">
+  <div class="geo-inner">
+    <div class="geo-l">
+      <div class="eyebrow rv">Zone d'intervention</div>
+      <h2 class="sh rv d1">LA ROCHELLE<br>& TOUTE<br>LA RÉGION</h2>
+      <p class="rv d2">Réactivité locale, exigence de production nationale. Je connais le tissu économique — et ça se voit à l'écran.</p>
+      <div class="geo-chips rv d3">
+        <span class="chip">La Rochelle</span><span class="chip">Rochefort</span>
+        <span class="chip">Saintes</span><span class="chip">Royan</span>
+        <span class="chip">Niort</span><span class="chip">Poitiers</span>
+        <span class="chip">Bordeaux</span><span class="chip">Angoulême</span>
+        <span class="chip">Bayonne</span><span class="chip">Périgueux</span>
+      </div>
+    </div>
+    <div class="geo-r rv d2">
+      <div class="geo-big">CHARENTE<br>MARITIME<br>& NOUVELLE<br>AQUITAINE</div>
+      <div class="geo-sm">Zone d'intervention principale</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-sec">
+  <h2 class="rv">VOTRE PROJET MÉRITE<br><span>MIEUX QU'UN E-MAIL.</span></h2>
+  <a class="btn btn-w rv d1" href="#" data-page="contact">Parlons-en — c'est gratuit</a>
+</div>
+
+</section>
+
+<!-- ═══════════════════ PAGE 2 ═══════════════════ -->
+<section id="pg-portfolio">
+
+<div class="pf-head">
+  <div class="pf-head-inner">
+    <div>
+      <div class="eyebrow rv">Réalisations</div>
+      <h1 class="sh rv d1">CE QUE NOUS<br>AVONS ACCOMPLI</h1>
+    </div>
+    <p class="pf-sub rv d2">Chaque projet commence par une conversation — et se termine par des résultats. De La Rochelle à Bordeaux.</p>
+  </div>
+</div>
+
+<div class="pf-filters">
+  <button class="pf-f on" data-f="all">Tous</button>
+  <button class="pf-f" data-f="corp">Corporate</button>
+  <button class="pf-f" data-f="soc">Réseaux sociaux</button>
+  <button class="pf-f" data-f="evt">Événementiel</button>
+  <button class="pf-f" data-f="immo">Immobilier</button>
+</div>
+
+<div class="pf-grid" id="pfGrid">
+  <!-- Cards injected by JS with generated images -->
+</div>
+
+</section>
+
+<!-- ═══════════════════ PAGE 3 ═══════════════════ -->
+<section id="pg-contact">
+
+<div class="ct-head">
+  <div class="eyebrow rv">Démarrer un projet</div>
+  <h1 class="rv d1">VOTRE PROJET<br>MÉRITE MIEUX<br><span class="dim">QU'UN E-MAIL.</span></h1>
+  <p class="rv d2">Décrivez votre projet — je vous recontacte sous 24h avec une première réflexion.</p>
+</div>
+
+<div class="ct-body">
+  <div class="ct-form">
+    <div id="formWrap">
+      <div class="fg-row">
+        <div class="fg"><label>Nom</label><input type="text" id="fn" placeholder="Sophie Martin"></div>
+        <div class="fg"><label>Entreprise</label><input type="text" placeholder="Maison Martin"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>E-mail</label><input type="email" id="fe" placeholder="sophie@maisonmartin.fr"></div>
+        <div class="fg"><label>Téléphone</label><input type="tel" placeholder="05 46 XX XX XX"></div>
+      </div>
+      <div class="fg" style="margin-top:8px"><label>Type de projet</label></div>
+      <div class="type-g">
+        <button class="to"><span class="ti">▣</span><span class="tl">Corporate</span></button>
+        <button class="to"><span class="ti">◈</span><span class="tl">Réseaux sociaux</span></button>
+        <button class="to"><span class="ti">⌂</span><span class="tl">Immobilier</span></button>
+        <button class="to"><span class="ti">◉</span><span class="tl">Événementiel</span></button>
+        <button class="to"><span class="ti">❝</span><span class="tl">Témoignage</span></button>
+        <button class="to"><span class="ti">+</span><span class="tl">Autre</span></button>
+      </div>
+      <div class="fg">
+        <label>Budget approximatif</label>
+        <select>
+          <option value="">Sélectionner</option>
+          <option>500 € – 1 500 €</option>
+          <option>1 500 € – 3 000 €</option>
+          <option>3 000 € – 6 000 €</option>
+          <option>6 000 € – 12 000 €</option>
+          <option>12 000 € et plus</option>
+        </select>
+      </div>
+      <div class="fg"><label>Message</label><textarea id="fm" placeholder="Décrivez votre projet, vos objectifs, votre calendrier..."></textarea></div>
+      <button class="fsub" id="fsub">Envoyer →</button>
+    </div>
+    <div class="confirm" id="conf">
+      <div class="conf-ic">✓</div>
+      <div class="conf-t">MESSAGE REÇU.</div>
+      <p class="conf-p">Je vous réponds sous 24h avec une première réflexion sur votre projet.</p>
+    </div>
+  </div>
+  <div class="ct-side">
+    <h3>DISCUTONS<br>DIRECTEMENT.</h3>
+    <div class="ci"><div class="ci-ic">✆</div><div><div class="ci-l">Téléphone</div><div class="ci-v">05 46 XX XX XX</div></div></div>
+    <div class="ci"><div class="ci-ic">@</div><div><div class="ci-l">E-mail</div><div class="ci-v">contact@sequence-films.fr</div></div></div>
+    <div class="ci"><div class="ci-ic">◎</div><div><div class="ci-l">Basé à</div><div class="ci-v">La Rochelle, Charente-Maritime</div></div></div>
+    <div class="ci"><div class="ci-ic">⊞</div><div><div class="ci-l">Zone</div><div class="ci-v">Charente-Maritime · Nouvelle-Aquitaine</div></div></div>
+    <div class="ci"><div class="ci-ic">◷</div><div><div class="ci-l">Réponse</div><div class="ci-v">Sous 24h ouvrées</div></div></div>
+    <div class="testi">
+      <div class="testi-q">Alexandre a su comprendre notre univers en un seul appel. Le film livré a dépassé tout ce qu'on espérait — nos clients nous en parlent encore six mois après.</div>
+      <div class="testi-a">Claire Descours · DG, Groupe Littorine</div>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<footer>
+  <div class="ft-l">SÉQUENCE</div>
+  <p>© 2024 Séquence Films · La Rochelle</p>
+  <div class="ft-s"><a href="#">Instagram</a><a href="#">LinkedIn</a><a href="#">Vimeo</a></div>
+</footer>
+
+<script>
+// ── CURSOR
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(loop)})();
+
+// ── SPA
+const pages={home:document.getElementById('pg-home'),portfolio:document.getElementById('pg-portfolio'),contact:document.getElementById('pg-contact')};
+function showPage(n){
+  Object.values(pages).forEach(p=>p.classList.remove('on'));
+  pages[n].classList.add('on');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('on',a.dataset.page===n));
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(reveal,80);
+  if(n==='portfolio'&&!pfLoaded)loadPortfolio();
+}
+document.querySelectorAll('[data-page]').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();const p=a.dataset.page;
+  if(p&&pages[p]){showPage(p);document.getElementById('nav').classList.remove('mob-open');}
+}));
+
+// ── NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>50));
+document.getElementById('ham').addEventListener('click',()=>document.getElementById('nav').classList.toggle('mob-open'));
+
+// ── REVEAL
+function reveal(){document.querySelectorAll('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<window.innerHeight*.94)el.classList.add('in')})}
+window.addEventListener('scroll',reveal,{passive:true});reveal();
+
+// ── FILTERS
+document.querySelectorAll('.pf-f').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.pf-f').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const f=b.dataset.f;
+  document.querySelectorAll('.pc').forEach(c=>c.classList.toggle('h',f!=='all'&&c.dataset.cat!==f));
+}));
+
+// ── FORM
+document.querySelectorAll('.to').forEach(o=>o.addEventListener('click',()=>{document.querySelectorAll('.to').forEach(x=>x.classList.remove('sel'));o.classList.add('sel')}));
+document.getElementById('fsub').addEventListener('click',()=>{
+  if(!document.getElementById('fn').value||!document.getElementById('fe').value){
+    document.getElementById('fn').style.borderBottomColor='rgba(242,240,235,.6)';
+    document.getElementById('fe').style.borderBottomColor='rgba(242,240,235,.6)';return;
+  }
+  document.getElementById('formWrap').style.display='none';
+  document.getElementById('conf').classList.add('show');
+});
+
+// ─────────────────────────────────────────────
+// ── AI IMAGE GENERATION via Anthropic API
+// ─────────────────────────────────────────────
+
+const API_URL = 'https://api.anthropic.com/v1/messages';
+
+async function generateImage(prompt, targetId, captionEl) {
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages:[{role:'user',content:`Generate a single SVG image for a professional videographer's website. The image should be: ${prompt}. 
+        
+Output ONLY a complete SVG element, starting with <svg and ending with </svg>. 
+- Use a dark cinematic color palette (very dark backgrounds #080808 to #1a1a1a, subtle light elements)
+- Make it abstract/artistic rather than literal — geometric, atmospheric, cinematic feel
+- Include subtle gradients, light leaks, geometric shapes suggesting the subject
+- Size: viewBox="0 0 800 600"
+- NO text labels inside the SVG
+- Make it visually beautiful and minimalist`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '';
+    const svgMatch = text.match(/<svg[\s\S]*<\/svg>/i);
+    if (svgMatch) {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.innerHTML = svgMatch[0];
+        el.querySelector('svg').style.cssText = 'width:100%;height:100%;display:block';
+      }
+    }
+  } catch(e) {
+    // Fallback: show a minimal geometric placeholder
+    const el = document.getElementById(targetId);
+    if(el) el.innerHTML = makeFallbackSVG(targetId);
+  }
+}
+
+function makeFallbackSVG(id) {
+  const hues = {ig1:'20,18,12',ig2:'12,14,20',ig3:'16,12,20',ig4:'10,16,14',ig5:'18,14,10'};
+  const c = hues[id]||'14,14,14';
+  return `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block">
+    <rect width="800" height="600" fill="rgb(${c})"/>
+    <circle cx="400" cy="300" r="160" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+    <circle cx="400" cy="300" r="100" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+    <line x1="240" y1="300" x2="560" y2="300" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+    <line x1="400" y1="140" x2="400" y2="460" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+    <polygon points="380,270 380,330 424,300" fill="rgba(255,255,255,.12)"/>
+  </svg>`;
+}
+
+// Generate hero image
+async function generateHeroImage() {
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages:[{role:'user',content:`Create a stunning SVG hero image for a professional videographer's website based in La Rochelle, France. 
+
+Output ONLY a complete SVG element starting with <svg and ending with </svg>.
+- viewBox="0 0 1440 900"
+- Very dark cinematic atmosphere: deep black backgrounds with warm amber/orange light leaks from the right side
+- Suggest a cityscape or coastal landscape of La Rochelle very abstractly (geometric shapes, no text)
+- Include: a large atmospheric radial gradient suggesting sunset light, subtle geometric grid lines, a horizontal line suggesting the horizon, cinematic lens flare shapes
+- Colors: #080808 base, #1a1208 warm areas, rgba(200,150,60,.12) for light, rgba(255,255,255,.04) for grid
+- Make it feel like a film still — moody, atmospheric, professional`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text||'';
+    const svgMatch = text.match(/<svg[\s\S]*<\/svg>/i);
+    const wrap = document.getElementById('heroImgWrap');
+    if(svgMatch && wrap){
+      wrap.innerHTML = svgMatch[0];
+      wrap.querySelector('svg').style.cssText='width:100%;height:100%;display:block;position:absolute;inset:0';
+    } else if(wrap){
+      wrap.innerHTML = `<svg viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;position:absolute;inset:0">
+        <defs>
+          <radialGradient id="hg" cx="70%" cy="45%" r="65%"><stop offset="0%" stop-color="#1a1208"/><stop offset="50%" stop-color="#0d0d0d"/><stop offset="100%" stop-color="#080808"/></radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#hg)"/>
+        <ellipse cx="1000" cy="400" rx="500" ry="300" fill="rgba(200,140,40,.06)"/>
+        <line x1="0" y1="500" x2="1440" y2="480" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+        <polyline points="100,100 100,60 140,60" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+        <polyline points="1340,100 1340,60 1300,60" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+      </svg>`;
+    }
+  } catch(e) {}
+}
+
+// Portfolio projects data
+const projects = [
+  {id:'p1',cat:'corp',client:'Groupe Atlantique Négoce',sector:'Corporate · La Rochelle',res:'+280% de candidatures',ovt:'Groupe Atlantique Négoce',ovr:'+280% de candidatures en 60 jours',
+   prompt:'cinematic dark corporate video still, abstract office building geometry, city lights bokeh, deep blue-black tones'},
+  {id:'p2',cat:'immo',client:'Côte Atlantique Immobilier',sector:'Immobilier prestige · Royan',res:'Vendu en 11 jours',ovt:'Villa Prestige · Royan',ovr:'Vendu en 11 jours — prix affiché',
+   prompt:'luxury real estate cinematic shot, architectural geometry, ocean light suggestion, deep shadows'},
+  {id:'p3',cat:'soc',client:'Restaurant L\'Embarcadère',sector:'Restauration · Réseaux sociaux',res:'+340% de vues',ovt:'Restaurant L\'Embarcadère',ovr:'+340% de vues · Salle complète J+3',
+   prompt:'restaurant atmospheric cinematic still, warm candle light suggestion, dark elegant interior geometry'},
+  {id:'p4',cat:'evt',client:'Groupe Schneider Atlantique',sector:'Événementiel · Niort',res:'14 000 vues internes',ovt:'Séminaire Schneider',ovr:'14 000 vues internes · NPS +22pts',
+   prompt:'corporate event cinematic atmosphere, stage lighting beams, dark auditorium geometry, dramatic light'},
+  {id:'p5',cat:'corp',client:'Port Atlantique La Rochelle',sector:'Institutionnel · La Rochelle',res:'Diffusé dans 8 pays',ovt:'Port Atlantique La Rochelle',ovr:'Diffusé dans 8 pays · Prix jury européen',
+   prompt:'harbour port industrial cinematic abstract, crane silhouettes, ocean mist, deep dark moody atmosphere'},
+  {id:'p6',cat:'soc',client:'Maison Caraïbou',sector:'E-commerce · Bordeaux',res:'Conversion ×2',ovt:'Maison Caraïbou · Bordeaux',ovr:'Taux de conversion doublé en 2 semaines',
+   prompt:'fashion lifestyle cinematic dark product shot suggestion, geometric shapes, elegant dark studio atmosphere'},
+  {id:'p7',cat:'immo',client:'Promo Charente Habitat',sector:'Promotion immobilière · Rochefort',res:'Sold-out avant livraison',ovt:'Résidence Les Voiles · Rochefort',ovr:'100% vendu avant livraison',
+   prompt:'modern architecture cinematic night shot, building geometry, sky gradient, dark blue-black tones'},
+  {id:'p8',cat:'evt',client:'Fondation Atlantique',sector:'Gala de charité · La Rochelle',res:'60 000€ récoltés',ovt:'Gala · Fondation Atlantique',ovr:'60 000€ récoltés le soir même',
+   prompt:'elegant gala event cinematic still, chandelier bokeh suggestion, dark opulent atmosphere, subtle warm tones'},
+];
+
+let pfLoaded = false;
+
+async function loadPortfolio() {
+  pfLoaded = true;
+  const grid = document.getElementById('pfGrid');
+  grid.innerHTML = '';
+  
+  for(const p of projects) {
+    const card = document.createElement('div');
+    card.className = 'pc';
+    card.dataset.cat = p.cat;
+    card.innerHTML = `
+      <div class="pc-img" id="pimg-${p.id}">
+        <div class="pc-img-ph"><div></div></div>
+        <div class="pc-ov">
+          <div class="pc-ov-t">${p.ovt}</div>
+          <div class="pc-ov-r">${p.ovr}</div>
+        </div>
+      </div>
+      <div class="pc-info">
+        <div class="pc-client">${p.client}</div>
+        <div class="pc-cat">${p.sector}</div>
+        <div class="pc-res">${p.res}</div>
+      </div>`;
+    grid.appendChild(card);
+    
+    // Generate image for this card
+    generatePortfolioImage(p.id, p.prompt);
+  }
+  setTimeout(reveal, 100);
+}
+
+async function generatePortfolioImage(id, prompt) {
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages:[{role:'user',content:`Create a cinematic SVG image for a professional videographer portfolio. Style: ${prompt}.
+
+Output ONLY a complete SVG element starting with <svg and ending with </svg>.
+- viewBox="0 0 400 300"
+- Dark cinematic atmosphere, very black base (#080808 to #1a1a1a)
+- Abstract/suggestive — not literal. Use geometric shapes, gradients, subtle light effects
+- Colors: very dark base, hints of warm or cool light, white at max 20% opacity for highlights
+- NO text inside the SVG
+- Make it feel like a professional film still, minimal and atmospheric`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text||'';
+    const svgMatch = text.match(/<svg[\s\S]*<\/svg>/i);
+    const wrap = document.getElementById('pimg-'+id);
+    if(svgMatch && wrap){
+      const loader = wrap.querySelector('.pc-img-ph');
+      if(loader) loader.remove();
+      const ov = wrap.querySelector('.pc-ov');
+      const svgEl = document.createElement('div');
+      svgEl.style.cssText='width:100%;height:100%;position:absolute;inset:0';
+      svgEl.innerHTML = svgMatch[0];
+      svgEl.querySelector('svg').style.cssText='width:100%;height:100%;display:block';
+      wrap.insertBefore(svgEl, ov);
+    }
+  } catch(e) {
+    const wrap = document.getElementById('pimg-'+id);
+    if(wrap){const loader=wrap.querySelector('.pc-img-ph');if(loader)loader.innerHTML=makeFallbackSVG('ig1');}
+  }
+}
+
+// Generate grid images on home
+async function loadHomeImages() {
+  const specs = [
+    {id:'ig1', prompt:'professional video camera on tripod, cinematic studio atmosphere, dark dramatic lighting, abstract geometric'},
+    {id:'ig2', prompt:'luxury villa exterior cinematic shot, Atlantic coast light, dark blue sky, architectural geometry'},
+    {id:'ig3', prompt:'close-up camera lens abstract, bokeh light circles, dark studio, professional equipment'},
+    {id:'ig4', prompt:'corporate event stage lighting, dark auditorium, spotlights beams, dramatic atmosphere'},
+    {id:'ig5', prompt:'smartphone social media filming, influencer setup, dark background, warm accent light'},
+  ];
+  for(const s of specs) generateHomeImage(s.id, s.prompt);
+}
+
+async function generateHomeImage(id, prompt) {
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages:[{role:'user',content:`Create a cinematic SVG image for a professional videographer's website home page image grid. 
+Theme: ${prompt}.
+
+Output ONLY a complete SVG element starting with <svg and ending with </svg>.
+- viewBox="0 0 800 600"  
+- Cinematic dark aesthetic: very deep blacks, subtle atmospheric lighting
+- Abstract and geometric — suggest the subject through shapes, gradients, light beams rather than literal depiction
+- Use: deep dark backgrounds (#080808-#1c1c1c), atmospheric light effects (radial gradients at 5-15% opacity), subtle geometric forms
+- NO text inside the SVG
+- Beautiful, minimal, premium feel`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text||'';
+    const svgMatch = text.match(/<svg[\s\S]*<\/svg>/i);
+    const wrap = document.getElementById(id);
+    if(svgMatch && wrap){
+      const loader = wrap.querySelector('.img-cell-loader');
+      if(loader) loader.remove();
+      const cap = wrap.querySelector('.img-cap');
+      const svgEl = document.createElement('div');
+      svgEl.style.cssText='width:100%;height:100%;position:absolute;inset:0';
+      svgEl.innerHTML = svgMatch[0];
+      svgEl.querySelector('svg').style.cssText='width:100%;height:100%;display:block';
+      wrap.insertBefore(svgEl, cap);
+    }
+  } catch(e) {
+    const wrap = document.getElementById(id);
+    if(wrap){const l=wrap.querySelector('.img-cell-loader');if(l)l.innerHTML=makeFallbackSVG(id);}
+  }
+}
+
+// Init
+generateHeroImage();
+loadHomeImages();
+</script>
+</body>
+</html>
